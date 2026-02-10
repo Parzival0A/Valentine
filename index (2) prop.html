@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 A Special Question...</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lato:wght@300;400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose:     #c8234a;
+    --rose-lt:  #f0607f;
+    --blush:    #ffe6ee;
+    --deep:     #12000a;
+    --card:     #220010;
+    --gold:     #f7c94b;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--deep);
+    font-family: 'Lato', sans-serif;
+  }
+
+  /* ── Animated starfield background ── */
+  #bg {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(180,20,50,.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 20%, rgba(100,10,30,.22) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(140,15,40,.15) 0%, transparent 60%),
+      linear-gradient(160deg, #1e0010 0%, #0a0005 40%, #1a0008 100%);
+    z-index: 0;
+  }
+
+  /* Floating petals */
+  .petal {
+    position: fixed;
+    font-size: 1.2rem;
+    opacity: 0;
+    animation: petalFall linear infinite;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+  @keyframes petalFall {
+    0%   { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    10%  { opacity: .35; }
+    90%  { opacity: .2; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── Canvas for confetti ── */
+  #confettiCanvas {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+  }
+
+  /* ── Main card ── */
+  #card {
+    position: relative; z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
+
+  .inner {
+    background: linear-gradient(145deg, rgba(50,0,20,.85), rgba(20,0,10,.95));
+    border: 1px solid rgba(255,100,130,.18);
+    border-radius: 28px;
+    padding: 52px 48px 44px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow:
+      0 0 60px rgba(200,35,74,.15),
+      0 30px 80px rgba(0,0,0,.6),
+      inset 0 1px 0 rgba(255,200,210,.08);
+    animation: cardIn .8s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Pulsing heart */
+  .big-heart {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 24px;
+    animation: heartbeat 1.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 18px rgba(240,96,127,.7));
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14%     { transform: scale(1.18); }
+    28%     { transform: scale(1); }
+    42%     { transform: scale(1.1); }
+    56%     { transform: scale(1); }
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 2.9rem);
+    font-weight: 700;
+    font-style: italic;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    animation: fadeUp .9s .2s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  .sub {
+    font-size: .95rem;
+    color: rgba(255,180,200,.6);
+    font-weight: 300;
+    letter-spacing: .06em;
+    margin-bottom: 40px;
+    animation: fadeUp .9s .35s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Buttons ── */
+  .btn-row {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    animation: fadeUp .9s .5s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  .btn {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-style: italic;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 36px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform .15s, box-shadow .15s;
+    letter-spacing: .03em;
+  }
+  .btn::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.15) 0%, transparent 60%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .btn:hover  { transform: translateY(-3px) scale(1.04); }
+  .btn:active { transform: translateY(0) scale(.98); }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #e0375f, #b01840);
+    color: #fff;
+    box-shadow: 0 6px 28px rgba(220,55,95,.45), 0 2px 6px rgba(0,0,0,.3);
+  }
+  .btn-yes:hover {
+    box-shadow: 0 10px 36px rgba(220,55,95,.65), 0 2px 6px rgba(0,0,0,.3);
+  }
+
+  .btn-no {
+    background: linear-gradient(135deg, #3a0018, #250010);
+    color: rgba(255,180,200,.7);
+    box-shadow: 0 4px 18px rgba(0,0,0,.4);
+    border: 1px solid rgba(255,100,130,.2);
+  }
+  .btn-no:hover { color: #ffb3c6; }
+
+  /* ── YES celebration state ── */
+  #card.celebrating h1 {
+    animation: none;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(247,201,75,.5);
+  }
+  #card.celebrating .big-heart {
+    animation: spin-grow 1s ease-out forwards, heartbeat 1.4s 1s ease-in-out infinite;
+  }
+  @keyframes spin-grow {
+    from { transform: scale(1) rotate(0deg); }
+    to   { transform: scale(1.4) rotate(360deg); }
+  }
+  #card.celebrating .sub { color: rgba(247,201,75,.8); }
+
+  /* ── Error / "No" modal ── */
+  #modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn .2s ease;
+  }
+  #modal-overlay.show { display: flex; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  #modal {
+    background: linear-gradient(145deg, #1e0008, #120005);
+    border: 1px solid rgba(255,80,100,.35);
+    border-radius: 20px;
+    padding: 40px 36px 32px;
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(200,35,74,.3), 0 20px 60px rgba(0,0,0,.7);
+    animation: modalPop .35s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes modalPop {
+    from { opacity:0; transform:scale(.8); }
+    to   { opacity:1; transform:scale(1); }
+  }
+  #modal .err-icon { font-size: 2.8rem; margin-bottom: 14px; display: block; }
+  #modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #ff8099;
+    margin-bottom: 14px;
+  }
+  #modal p {
+    font-size: .95rem;
+    color: rgba(255,200,210,.7);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  #modal p strong { color: #ffb3c6; }
+  #modal-close {
+    background: linear-gradient(135deg, #c8234a, #8c1030);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 11px 32px;
+    font-family: 'Playfair Display', serif;
+    font-size: .95rem;
+    font-style: italic;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 18px rgba(200,35,74,.4);
+  }
+  #modal-close:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,35,74,.55); }
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Floating petals injected by JS -->
+
+<div id="card">
+  <div class="inner">
+    <span class="big-heart">❤️</span>
+    <h1 id="headline">Caramel Will You Be<br>My Valentine?</h1>
+    <p class="sub" id="subline">From Your BabyDoll &nbsp;💕</p>
+    <div class="btn-row">
+      <button class="btn btn-yes" id="btnYes" onclick="onYes()">Yes! 💖</button>
+      <button class="btn btn-no"  id="btnNo"  onclick="onNo()">No…</button>
+    </div>
+  </div>
+</div>
+
+<!-- "Does not compute" modal -->
+<div id="modal-overlay">
+  <div id="modal">
+    <span class="err-icon">🤖</span>
+    <h2>ERROR 404: Answer Not Found</h2>
+    <p>
+      <strong>"No"</strong> does not compute.<br><br>
+      Please reboot your heart,<br>clear your cache of doubt,<br>
+      and try again. 💘
+    </p>
+    <button id="modal-close" onclick="closeModal()">Try Again 💕</button>
+  </div>
+</div>
+
+<script>
+  /* ───────────────────────────────────────────────
+     FLOATING PETALS
+  ─────────────────────────────────────────────── */
+  const petalEmojis = ['🌸','💮','🌹','❤️','💕'];
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+    p.style.left       = Math.random() * 100 + 'vw';
+    p.style.fontSize   = (0.9 + Math.random() * 1.2) + 'rem';
+    p.style.animationDuration  = (8 + Math.random() * 14) + 's';
+    p.style.animationDelay     = (Math.random() * 12) + 's';
+    document.body.appendChild(p);
+  }
+
+  /* ───────────────────────────────────────────────
+     CONFETTI ENGINE
+  ─────────────────────────────────────────────── */
+  const canvas  = document.getElementById('confettiCanvas');
+  const ctx     = canvas.getContext('2d');
+  let particles = [];
+  let animId    = null;
+  let running   = false;
+
+  function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const COLORS = [
+    '#f06585','#f7c94b','#6dd5fa','#b48aff',
+    '#5df5a8','#ff9a6c','#ffffff','#ff4d6d'
+  ];
+
+  function spawnParticles(n = 160) {
+    particles = [];
+    for (let i = 0; i < n; i++) {
+      particles.push({
+        x:    Math.random() * canvas.width,
+        y:    Math.random() * -canvas.height * 0.5 - 10,
+        vx:   (Math.random() - 0.5) * 4,
+        vy:   Math.random() * 3 + 1.5,
+        rot:  Math.random() * Math.PI * 2,
+        rotV: (Math.random() - 0.5) * 0.18,
+        w:    Math.random() * 10 + 5,
+        h:    Math.random() * 6  + 3,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        heart: Math.random() < 0.18
+      });
+    }
+  }
+
+  function drawHeart(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 20, size / 20);
+    ctx.beginPath();
+    ctx.moveTo(0, -5);
+    ctx.bezierCurveTo(10, -18, 22, -8, 0, 10);
+    ctx.bezierCurveTo(-22, -8, -10, -18, 0, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of particles) {
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.vy += 0.06;
+      p.vx += (Math.random() - 0.5) * 0.12;
+      p.rot += p.rotV;
+      if (p.y > canvas.height + 20) {
+        p.y  = -20;
+        p.x  = Math.random() * canvas.width;
+        p.vy = Math.random() * 2 + 1.5;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.heart) {
+        drawHeart(ctx, 0, 0, p.w * 1.6);
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    }
+    animId = requestAnimationFrame(tick);
+  }
+
+  function startConfetti() {
+    canvas.style.display = 'block';
+    spawnParticles();
+    if (!running) { running = true; tick(); }
+  }
+
+  /* ───────────────────────────────────────────────
+     WINDOW SHAKE (via card element)
+  ─────────────────────────────────────────────── */
+  function shakeCard() {
+    const card = document.getElementById('card');
+    let count  = 0;
+    const id   = setInterval(() => {
+      card.style.transform = count % 2 === 0 ? 'translateX(12px)' : 'translateX(-12px)';
+      count++;
+      if (count > 8) { clearInterval(id); card.style.transform = ''; }
+    }, 40);
+  }
+
+  /* ───────────────────────────────────────────────
+     BUTTON HANDLERS
+  ─────────────────────────────────────────────── */
+  function onYes() {
+    document.getElementById('btnYes').disabled = true;
+    document.getElementById('btnNo').disabled  = true;
+
+    document.getElementById('headline').innerHTML = 'YAY! 🎉<br>Best Day Ever!';
+    document.getElementById('subline').textContent = '❤️ You made the perfect choice! ❤️';
+    document.getElementById('card').classList.add('celebrating');
+
+    startConfetti();
+  }
+
+  function onNo() {
+    shakeCard();
+    setTimeout(() => {
+      document.getElementById('modal-overlay').classList.add('show');
+    }, 380);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('show');
+  }
+
+  // Close modal on overlay click
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>
